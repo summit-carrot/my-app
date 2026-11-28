@@ -339,6 +339,8 @@
   .act.star.is-on{color:var(--star)}
   .act.star.is-on svg{fill:var(--star)}
   .act.del:active{background:var(--danger-soft);color:var(--danger)}
+  .act.bell:active{background:var(--accent-soft);color:var(--accent)}
+  .act.bell.has-time{color:var(--accent-2)}
   .sort-priority .act.move{display:none}
   .task.done .act.move{display:none}
   .edit-input{
@@ -450,6 +452,32 @@
   .radio-row{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:13px;color:var(--muted);font-weight:600}
   .radio-row label{display:inline-flex;align-items:center;gap:6px}
   .radio-row input{width:16px;height:16px;accent-color:var(--accent)}
+  /* 캘린더 알림 시트 */
+  .alarm-task{
+    display:flex;align-items:flex-start;gap:8px;
+    background:var(--card-2);border:1px solid var(--line);border-radius:13px;
+    padding:11px 13px;font-size:14px;font-weight:700;line-height:1.4;
+    letter-spacing:-.01em;word-break:break-word;
+  }
+  .alarm-task::before{
+    content:"🔔";flex:0 0 auto;font-size:13px;line-height:1.5;
+  }
+  .alarm-date{
+    flex:0 0 auto;display:inline-flex;align-items:center;
+    font-size:12.5px;font-weight:700;color:var(--muted);
+    background:var(--card-2);border:1px solid var(--line);
+    border-radius:12px;padding:0 12px;min-height:44px;
+  }
+  .opt-seg{display:flex;gap:6px;margin-top:8px}
+  .opt-seg button{
+    flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--card-2);
+    color:var(--muted);font-size:13px;font-weight:700;padding:11px 4px;
+    border-radius:11px;transition:.15s;
+  }
+  .opt-seg button:active{transform:scale(.97)}
+  .opt-seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .alarm-row{display:flex;align-items:center;gap:7px;margin-top:9px}
+  .alarm-row #alarmTime{flex:1 1 auto;min-width:0}
 
   /* ── 토스트 ────────────────────────────────── */
   .toast{
@@ -659,6 +687,34 @@
   </div>
 </div>
 
+<!-- 캘린더 알림(.ics) 시트 -->
+<div class="sheet-wrap" id="alarmSheet" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="alarmTitle">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="alarmTitle">캘린더 알림</h2>
+      <button class="x" type="button" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="alarm-task" id="alarmTask"></div>
+    <h3 class="mini-title" style="margin-top:14px">날짜 · 시간</h3>
+    <div class="alarm-row">
+      <input class="text-input" type="time" id="alarmTime" aria-label="알림 시간">
+      <span class="alarm-date" id="alarmDate"></span>
+    </div>
+    <h3 class="mini-title" style="margin-top:14px">언제 알려드릴까요</h3>
+    <div class="opt-seg" id="alarmOffset" role="group" aria-label="알림 시점">
+      <button type="button" data-trigger="0" aria-pressed="true">정각 알림</button>
+      <button type="button" data-trigger="10" aria-pressed="false">10분 전</button>
+      <button type="button" data-trigger="30" aria-pressed="false">30분 전</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="alarmAdd" type="button">캘린더에 추가</button>
+      <button class="btn" id="alarmCancel" type="button">취소</button>
+    </div>
+    <p class="hint" id="alarmHint">선택한 시간부터 30분 일정으로 캘린더 파일(.ics)이 저장됩니다. 파일을 열고 '추가'를 누르면 알림이 등록돼요.</p>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite">
   <span id="toastMsg"></span>
   <button id="toastBtn" type="button" hidden>실행취소</button>
@@ -684,7 +740,8 @@
     star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>',
     up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></svg>',
     down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 12.5L12 18l5.5-5.5"/></svg>',
-    trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M7 7l.9 12.2h8.2L17 7"/></svg>'
+    trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M7 7l.9 12.2h8.2L17 7"/></svg>',
+    bell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 15.4V10.8a6 6 0 10-12 0v4.6L4.6 18h14.8L18 15.4zM9.9 20.4a2.4 2.4 0 004.2 0"/></svg>'
   };
 
   function $(id){ return document.getElementById(id); }
@@ -704,6 +761,8 @@
   var backupSheet = $('backupSheet'), importFile = $('importFile'), importText = $('importText');
   var catSheet = $('catSheet'), catAdminList = $('catAdminList'), catHint = $('catHint');
   var newCatName = $('newCatName'), colorPalette = $('colorPalette');
+  var alarmSheet = $('alarmSheet'), alarmTaskEl = $('alarmTask'), alarmDateEl = $('alarmDate');
+  var alarmTimeEl = $('alarmTime'), alarmSeg = $('alarmOffset');
   var toastEl = $('toast'), toastMsg = $('toastMsg'), toastBtn = $('toastBtn');
 
   /* ── 상태 ───────────────────────────────────── */
@@ -1108,6 +1167,18 @@
     star.innerHTML = ICO.star;
     star.addEventListener('click', function(){ toggleStar(t.id); });
 
+    var bell = document.createElement('button');
+    bell.type = 'button';
+    bell.className = 'act bell' + (t.time ? ' has-time' : '');
+    bell.setAttribute('aria-label', '캘린더 알림 추가');
+    bell.title = t.time ? t.time + ' 캘린더 알림' : '캘린더 알림';
+    bell.innerHTML = ICO.bell;
+    bell.addEventListener('click', function(){
+      var fresh = findTask(t.id) || t;
+      if(fresh.time) addCalendarAlarm(fresh, curKey, fresh.time, 0, false);
+      else openAlarmSheet(fresh);
+    });
+
     var up = document.createElement('button');
     up.type = 'button';
     up.className = 'act move';
@@ -1129,6 +1200,7 @@
     del.innerHTML = ICO.trash;
     del.addEventListener('click', function(){ deleteTask(t.id); });
 
+    acts.appendChild(bell);
     acts.appendChild(star);
     acts.appendChild(up);
     acts.appendChild(down);
@@ -1659,6 +1731,180 @@
     return open.length ? open[open.length-1] : null;
   }
 
+  /* ── 캘린더 알림(.ics) ──────────────────────── */
+  var alarmTargetId = '', alarmTargetKey = '', alarmTrigger = 0;
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function hhmm(d){ return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+  function isIOS(){
+    var ua = navigator.userAgent || '';
+    if(/iPad|iPhone|iPod/.test(ua)) return true;
+    return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  }
+
+  /* 시간이 없으면 오늘은 '다음 정시', 그 외에는 09:00을 기본으로 */
+  function defaultAlarmTime(t){
+    if(t && t.time) return t.time;
+    var now = new Date();
+    if(curKey === keyOf(now)){
+      var cand = pad2(Math.min(now.getHours() + 1, 23)) + ':00';
+      if(cand > hhmm(now)) return cand;
+    }
+    return '09:00';
+  }
+
+  function openAlarmSheet(t){
+    if(!t) return;
+    alarmTargetId = t.id;
+    alarmTargetKey = curKey;
+    alarmTrigger = 0;
+    alarmTaskEl.textContent = t.text;
+    alarmDateEl.textContent = dayLabel(parseKey(curKey), false);
+    alarmTimeEl.value = defaultAlarmTime(t);
+    var btns = alarmSeg.querySelectorAll('button');
+    for(var i=0;i<btns.length;i++){
+      btns[i].setAttribute('aria-pressed', String(Number(btns[i].dataset.trigger) === 0));
+    }
+    openSheet(alarmSheet);
+  }
+
+  function icsEscape(s){
+    return String(s == null ? '' : s)
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r\n|\r|\n/g, '\\n')
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '');
+  }
+
+  function utf8Len(s){
+    var n = 0;
+    for(var i=0;i<s.length;i++){
+      var c = s.charCodeAt(i);
+      if(c < 0x80) n += 1;
+      else if(c < 0x800) n += 2;
+      else if(c >= 0xd800 && c <= 0xdbff && i + 1 < s.length){
+        var c2 = s.charCodeAt(i+1);
+        if(c2 >= 0xdc00 && c2 <= 0xdfff){ n += 4; i++; } else n += 3;
+      }
+      else n += 3;
+    }
+    return n;
+  }
+
+  /* RFC 5545 75옥텟 줄바꿈(접기). UTF-8 문자는 쪼개지 않음 */
+  function foldIcs(line){
+    if(utf8Len(line) <= 73) return line;
+    var out = [], cur = '', curLen = 0;
+    for(var i=0;i<line.length;i++){
+      var ch = line.charAt(i), w = 1, c = line.charCodeAt(i);
+      if(c >= 0xd800 && c <= 0xdbff && i + 1 < line.length){
+        var c2 = line.charCodeAt(i+1);
+        if(c2 >= 0xdc00 && c2 <= 0xdfff){ ch = line.substr(i, 2); w = 4; i++; }
+        else w = 3;
+      }else if(c >= 0x800){ w = 3; }
+      else if(c >= 0x80){ w = 2; }
+      if(curLen + w > 73){ out.push(cur); cur = ''; curLen = 0; }
+      cur += ch;
+      curLen += w;
+    }
+    if(cur) out.push(cur);
+    return out.join('\r\n ');
+  }
+
+  function icsUtcStamp(d){
+    return '' + d.getUTCFullYear() + pad2(d.getUTCMonth()+1) + pad2(d.getUTCDate()) +
+      'T' + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + 'Z';
+  }
+  function icsLocalStamp(d){
+    return '' + d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) +
+      'T' + pad2(d.getHours()) + pad2(d.getMinutes()) + '00';
+  }
+
+  function buildIcs(t, key, time, triggerMin){
+    var p = String(time).split(':');
+    var base = parseKey(key);
+    var start = new Date(base.getFullYear(), base.getMonth(), base.getDate(), Number(p[0]), Number(p[1]), 0);
+    var end = new Date(start.getTime() + 30 * 60000);
+    var catName = catNameOf(t.cat);
+    var desc = [];
+    if(catName) desc.push('[' + catName + ']');
+    if(t.memo) desc.push(t.memo);
+    var trigger = 'PT0S';
+    if(triggerMin === 10) trigger = '-PT10M';
+    else if(triggerMin === 30) trigger = '-PT30M';
+
+    var lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//TodayTodo//KR',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VTIMEZONE',
+      'TZID:Asia/Seoul',
+      'BEGIN:STANDARD',
+      'DTSTART:19700101T000000',
+      'TZOFFSETFROM:+0900',
+      'TZOFFSETTO:+0900',
+      'TZNAME:KST',
+      'END:STANDARD',
+      'END:VTIMEZONE',
+      'BEGIN:VEVENT',
+      'UID:todo-' + t.id + '-' + String(key).replace(/-/g, '') + '@today-todo',
+      'DTSTAMP:' + icsUtcStamp(new Date()),
+      'DTSTART;TZID=Asia/Seoul:' + icsLocalStamp(start),
+      'DTEND;TZID=Asia/Seoul:' + icsLocalStamp(end),
+      'SUMMARY:' + icsEscape(t.text),
+      'DESCRIPTION:' + icsEscape(desc.join(' ')),
+      'STATUS:CONFIRMED',
+      'TRANSP:OPAQUE',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsEscape('할 일 알림'),
+      'TRIGGER:' + trigger,
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ];
+    var out = [];
+    for(var i=0;i<lines.length;i++) out.push(foldIcs(lines[i]));
+    return out.join('\r\n') + '\r\n';
+  }
+
+  function icsFileName(key, time){
+    return 'todo-alarm-' + key + '-' + String(time).replace(':', '') + '.ics';
+  }
+
+  function downloadIcs(name, text){
+    var blob = new Blob([text], {type:'text/calendar;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+  }
+
+  function addCalendarAlarm(t, key, time, triggerMin, rememberTime){
+    if(rememberTime && t.time !== time){
+      t.time = time;
+      save();
+      renderAll();
+    }
+    downloadIcs(icsFileName(key, time), buildIcs(t, key, time, triggerMin));
+    toast(isIOS()
+      ? '캘린더 파일을 저장했어요. 파일 앱에서 열고 \'추가\'를 누르면 알림이 등록돼요.'
+      : '캘린더 파일을 저장했어요. 열어서 \'추가\'를 누르면 알림이 등록돼요.',
+      '시간 변경', function(){
+        var fresh = findTask(t.id);
+        if(fresh) openAlarmSheet(fresh);
+      });
+  }
+
   /* ── 백업 / 복원 ─────────────────────────────── */
   function exportObject(){
     return {
@@ -1868,6 +2114,23 @@
     $('shareBtn').addEventListener('click', shareBackup);
     $('copyBtn').addEventListener('click', copyBackup);
     $('importBtn').addEventListener('click', doImport);
+
+    alarmSeg.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-trigger]');
+      if(!b) return;
+      alarmTrigger = Number(b.dataset.trigger) || 0;
+      var btns = alarmSeg.querySelectorAll('button');
+      for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', String(btns[i] === b)); }
+    });
+    $('alarmAdd').addEventListener('click', function(){
+      var t = findTask(alarmTargetId);
+      if(!t){ closeSheet(alarmSheet); toast('할 일을 찾지 못했어요', null, null); return; }
+      var time = alarmTimeEl.value;
+      if(!/^\d{2}:\d{2}$/.test(time)){ toast('알림 시간을 골라 주세요', null, null); alarmTimeEl.focus(); return; }
+      closeSheet(alarmSheet);
+      addCalendarAlarm(t, alarmTargetKey, time, alarmTrigger, true);
+    });
+    $('alarmCancel').addEventListener('click', function(){ closeSheet(alarmSheet); });
 
     importFile.addEventListener('change', function(){
       var f = importFile.files && importFile.files[0];
