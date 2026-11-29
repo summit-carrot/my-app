@@ -16,6 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script src="./sync.js"></script>
 <style>
 /* ===================== sales ===================== */
 #v-sales{
@@ -1315,7 +1316,7 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
         <p class="eyebrow">부산 14개 구 · 244곳</p>
         <h1>비거래처 약국 영업</h1>
       </div>
-      <div class="head-tools"><button type="button" id="btnBackup" class="btn small ghost">백업</button><button type="button" class="lock-btn" data-lock aria-label="잠그기" title="잠그기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.8" rx="2.7"/><path d="M8.2 10.4V7.7a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.2" r="1.25" fill="currentColor" stroke="none"/><path d="M12 16.4v1.5"/></svg></button></div>
+      <div class="head-tools"><button type="button" id="btnBackup" class="btn small ghost">백업</button><button type="button" class="cs-btn" data-cs-open aria-label="클라우드 동기화" title="클라우드 동기화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></button><button type="button" class="lock-btn" data-lock aria-label="잠그기" title="잠그기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.8" rx="2.7"/><path d="M8.2 10.4V7.7a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.2" r="1.25" fill="currentColor" stroke="none"/><path d="M12 16.4v1.5"/></svg></button></div>
     </div>
     <div class="stats" id="stats" aria-label="영업 현황 요약"></div>
   </div>
@@ -1435,7 +1436,7 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     </div>
     <div class="progress-head">
       <span class="progress-text" id="progressText">0/0 · 0%</span>
-      <div class="head-tools"><button class="today-pill" id="goToday" type="button">오늘</button><button type="button" class="lock-btn" data-lock aria-label="잠그기" title="잠그기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.8" rx="2.7"/><path d="M8.2 10.4V7.7a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.2" r="1.25" fill="currentColor" stroke="none"/><path d="M12 16.4v1.5"/></svg></button></div>
+      <div class="head-tools"><button class="today-pill" id="goToday" type="button">오늘</button><button type="button" class="cs-btn" data-cs-open aria-label="클라우드 동기화" title="클라우드 동기화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></button><button type="button" class="lock-btn" data-lock aria-label="잠그기" title="잠그기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.8" rx="2.7"/><path d="M8.2 10.4V7.7a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.2" r="1.25" fill="currentColor" stroke="none"/><path d="M12 16.4v1.5"/></svg></button></div>
     </div>
     <div class="track"><div class="fill" id="progressFill"></div></div>
   </div>
@@ -1608,7 +1609,7 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>
           </svg>
-        </button><button type="button" class="lock-btn" data-lock aria-label="잠그기" title="잠그기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.8" rx="2.7"/><path d="M8.2 10.4V7.7a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.2" r="1.25" fill="currentColor" stroke="none"/><path d="M12 16.4v1.5"/></svg></button></div>
+        </button><button type="button" class="cs-btn" data-cs-open aria-label="클라우드 동기화" title="클라우드 동기화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></button><button type="button" class="lock-btn" data-lock aria-label="잠그기" title="잠그기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.8" rx="2.7"/><path d="M8.2 10.4V7.7a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.2" r="1.25" fill="currentColor" stroke="none"/><path d="M12 16.4v1.5"/></svg></button></div>
       </div>
 
       <div class="search">
@@ -2011,6 +2012,7 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   function persist(){
     store.updatedAt = new Date().toISOString();
     var ok = storage.write(JSON.stringify(store));
+    if(ok && window.CloudSync) window.CloudSync.touch('prospects');
     if(!ok){
       $('storageBanner').hidden = false;
       $('backupStatus').textContent = '저장된 기록 ' + Object.keys(store.items).length + '곳 · 자동 저장 실패 (백업 파일로 보관하세요)';
@@ -2556,6 +2558,8 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   }
 
   /* ================= 시작 ================= */
+  window.__SYNC_RELOAD__ = window.__SYNC_RELOAD__ || {};
+  window.__SYNC_RELOAD__.prospects = function(){ loadStore(); renderAll(); };
   loadStore();
   if(!storage.ok) $('storageBanner').hidden = false;
   bind();
@@ -2706,6 +2710,13 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   function load(){
     db = blank();
     curKey = keyOf(new Date());
+    try{
+      var catRaw = localStorage.getItem('daily-checklist.categories.v1');
+      if(catRaw){
+        var arr = JSON.parse(catRaw);
+        if(Array.isArray(arr)) arr.forEach(function(c){ if(c && c.id && c.name) CAT_NAME[c.id] = String(c.name).slice(0,14); });
+      }
+    }catch(e){}
     var raw = null;
     try{ raw = localStorage.getItem(KEY); }catch(e){ raw = null; }
     if(!raw) return;
@@ -2733,6 +2744,7 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
         toast('브라우저에 저장하지 못했어요. 시크릿 모드에서는 백업을 써 주세요.', null, null);
       }
     }
+    if(window.CloudSync) window.CloudSync.touch('todo');
   }
 
   function snapshot(){ return JSON.stringify(db); }
@@ -3526,6 +3538,10 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     renderAll();
   }
 
+  window.__SYNC_RELOAD__ = window.__SYNC_RELOAD__ || {};
+  window.__SYNC_RELOAD__.todo = function(){ load(); renderAll(); renderRoutines(); };
+  window.__SYNC_CAT_LABELS__ = function(){ return CAT_NAME; };
+
   init();
 })();
 });
@@ -3735,6 +3751,7 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
       window.localStorage.setItem(STORAGE_KEY, payload);
       state.canStore = true;
       $('storageWarn').hidden = true;
+      if (window.CloudSync) window.CloudSync.touch('gifticons');
     } catch (e) {
       state.canStore = false;
       showStorageWarn('저장 공간이 부족해 방금 변경을 저장하지 못했어요. 사진을 줄이거나 사용 완료 항목을 정리한 뒤 백업해 주세요.');
@@ -4675,6 +4692,8 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     load();
     bindEvents();
     render();
+    window.__SYNC_RELOAD__ = window.__SYNC_RELOAD__ || {};
+    window.__SYNC_RELOAD__.gifticons = function () { load(); render(); };
   }
 
   if (document.readyState === 'loading') {
@@ -4699,6 +4718,7 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     persist: persist,
     parseDate: parseDate,
     fmtDate: fmtDate,
+    render: render,
     addDays: addDays,
     addMonths: addMonths,
     addSamples: addSamples,
@@ -4817,6 +4837,9 @@ body.is-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
         try { list[i](); } catch (e) { window.__APP_BOOT_ERROR__ = (e && e.message) || String(e); console.error('[boot]', e); }
       }
       try { delete window.__PHARMACIES__; } catch (e) { window.__PHARMACIES__ = null; }
+    }
+    if (window.CloudSync) {
+      try { window.CloudSync.init({ own: ['todo', 'prospects', 'gifticons'] }); } catch (e) { console.error('[sync]', e); }
     }
     lockEl.hidden = true;
     appEl.hidden = false;

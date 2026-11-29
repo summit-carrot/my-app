@@ -17,6 +17,7 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <title>오늘 할 일</title>
+<script src="../sync.js"></script>
 <style>
   :root{
     color-scheme: light dark;
@@ -131,6 +132,7 @@
     -webkit-appearance:none;appearance:none;cursor:pointer;
   }
   .progress-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+  .hdr-tools{display:flex;align-items:center;gap:6px}
   .progress-text{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.01em}
   .today-pill{
     border:1px solid var(--line);background:var(--card);color:var(--text);
@@ -534,7 +536,7 @@
     </div>
     <div class="progress-head">
       <span class="progress-text" id="progressText">0/0 · 0%</span>
-      <button class="today-pill" id="goToday" type="button">오늘</button>
+      <div class="hdr-tools"><button class="today-pill" id="goToday" type="button">오늘</button><button type="button" class="cs-btn" data-cs-open aria-label="클라우드 동기화" title="클라우드 동기화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></button></div>
     </div>
     <div class="track"><div class="fill" id="progressFill"></div></div>
   </div>
@@ -998,6 +1000,7 @@
         toast('브라우저에 저장하지 못했어요. 시크릿 모드에서는 백업을 써 주세요.', null, null);
       }
     }
+    if(window.CloudSync) window.CloudSync.touch('todo');
   }
 
   function snapshot(){ return JSON.stringify(db); }
@@ -2183,7 +2186,19 @@
     renderAll();
   }
 
+  window.__SYNC_RELOAD__ = window.__SYNC_RELOAD__ || {};
+  window.__SYNC_RELOAD__.todo = function(){
+    load();
+    renderAll();
+    renderRoutines();
+    renderRoutineCatOptions();
+    if(catSheet.classList.contains('open')) renderCatAdmin();
+  };
+
   init();
+  if(window.CloudSync){
+    try{ window.CloudSync.init({ own: ['todo'] }); }catch(e){ console.error('[sync]', e); }
+  }
 })();
 </script>
 </body>
